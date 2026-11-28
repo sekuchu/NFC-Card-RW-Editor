@@ -2,7 +2,9 @@
 
 An Android app for reading, inspecting, editing and writing NFC cards and tags.
 
-![NFC Card RW Editor - Home Screen](screenshots/home.png)
+<p align="center">
+  <img src="screenshots/home.png" alt="NFC Card RW Editor - Home Screen" width="320">
+</p>
 
 The app provides access to NFC tag information and stored data, with tools for viewing and modifying contents.
 
