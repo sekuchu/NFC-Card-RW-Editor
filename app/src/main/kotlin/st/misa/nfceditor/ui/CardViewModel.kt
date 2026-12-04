@@ -25,9 +25,17 @@ import st.misa.nfceditor.nfc.NfcTag
 import st.misa.nfceditor.nfc.TagLostException
 import st.misa.nfceditor.nfc.UnsupportedTagException
 
-class CardViewModel(private val reader: NfcReader) : ViewModel() {
+class CardViewModel(
+    private val reader: NfcReader,
+    private val keyStore: KeyStore,
+) : ViewModel() {
 
-    private val _state = MutableStateFlow(CardUiState(nfcStatus = reader.status.value))
+    private val _state = MutableStateFlow(
+        CardUiState(
+            nfcStatus = reader.status.value,
+            key = keyStore.load() ?: KeyState(),
+        ),
+    )
     val state = _state.asStateFlow()
 
     init {
@@ -89,20 +97,29 @@ class CardViewModel(private val reader: NfcReader) : ViewModel() {
 
     fun updateKeyHex(value: String) {
         _state.update { it.copy(key = it.key.copy(hex = value, auto = false)) }
+        rememberKey()
     }
 
     fun updateKeyScheme(scheme: KeyScheme) {
         _state.update { it.copy(key = it.key.copy(scheme = scheme, auto = false)) }
+        rememberKey()
     }
 
     fun updateKeyNumber(value: String) {
         _state.update { it.copy(key = it.key.copy(keyNo = value, auto = false)) }
+        rememberKey()
     }
 
     fun useDefaultKey() {
         _state.update {
             it.copy(key = it.key.copy(hex = KeyScheme.defaultHex(), keyNo = "0", auto = true))
         }
+        rememberKey()
+    }
+
+    /** The key survives app restarts, so it is only entered once. */
+    private fun rememberKey() {
+        keyStore.save(_state.value.key)
     }
 
     fun requestWrite() {

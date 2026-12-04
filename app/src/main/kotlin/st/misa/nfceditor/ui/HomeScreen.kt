@@ -7,24 +7,21 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,20 +52,18 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import st.misa.nfceditor.R
 import st.misa.nfceditor.desfire.CardDump
 import st.misa.nfceditor.ui.theme.Card
 import st.misa.nfceditor.ui.theme.Hairline
 import st.misa.nfceditor.ui.theme.Ink
 import st.misa.nfceditor.ui.theme.Muted
-import st.misa.nfceditor.ui.theme.Sand
 
+/** The whole home screen is one fixed view: there is nothing below it to scroll to. */
 @Composable
 fun HomeScreen(
     state: CardUiState,
@@ -79,53 +74,51 @@ fun HomeScreen(
     onEdit: () -> Unit,
     onWrite: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 6.dp),
-    ) {
-        item { HomeHeader(onOpenSettings) }
-        item { Scanner(state) }
-        item { TagPanel(state.dump) }
-        item {
-            StatusSection(
-                state = state,
-                onDismissNotice = onDismissNotice,
-                onCancelWrite = onCancelWrite,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
+    Column(modifier = Modifier.fillMaxSize()) {
+        HomeHeader(onOpenSettings)
+
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            val diameter = minOf(
+                160.dp,
+                maxWidth * 0.46f,
+                (maxHeight - 70.dp).coerceAtLeast(72.dp),
             )
+            Scanner(state = state, diameter = diameter)
         }
-        item { Spacer(Modifier.height(16.dp)) }
-        item { ActionsSection(onRead, onEdit, onWrite) }
-        item { FooterMist() }
+
+        StatusSection(
+            state = state,
+            onDismissNotice = onDismissNotice,
+            onCancelWrite = onCancelWrite,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+        TagPanel(state.dump)
+        Spacer(Modifier.height(14.dp))
+        ActionsSection(onRead, onEdit, onWrite)
+        Spacer(Modifier.height(18.dp))
     }
 }
 
 @Composable
 private fun HomeHeader(onOpenSettings: () -> Unit) {
-    Box(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
-        Image(
-            painter = painterResource(R.drawable.ink_landscape),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.TopEnd,
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .fillMaxWidth(0.94f)
-                .height(222.dp)
-                .offset(x = 38.dp, y = (-12).dp),
-        )
-        Box(modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 18.dp)) {
-            SettingsButton(onOpenSettings)
-        }
-        Column(
-            modifier = Modifier.padding(start = 26.dp, top = 76.dp, end = 26.dp, bottom = 2.dp),
-        ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = 26.dp, end = 18.dp, top = 16.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 "NFC",
                 style = MaterialTheme.typography.displayLarge,
                 color = Ink,
             )
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             Text(
                 "Reader & Editor",
                 style = MaterialTheme.typography.labelLarge.copy(
@@ -135,11 +128,15 @@ private fun HomeHeader(onOpenSettings: () -> Unit) {
                 color = Muted,
             )
         }
+        Spacer(Modifier.width(12.dp))
+        Box(modifier = Modifier.padding(top = 8.dp)) {
+            SettingsButton(onOpenSettings)
+        }
     }
 }
 
 @Composable
-private fun Scanner(state: CardUiState) {
+private fun Scanner(state: CardUiState, diameter: Dp) {
     val busy = state.busy
     val transition = rememberInfiniteTransition(label = "scanner")
     val angle by transition.animateFloat(
@@ -156,11 +153,12 @@ private fun Scanner(state: CardUiState) {
 
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 22.dp),
+            .fillMaxSize()
+            .padding(vertical = 4.dp),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(modifier = Modifier.size(160.dp), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(diameter), contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
@@ -186,10 +184,10 @@ private fun Scanner(state: CardUiState) {
                     )
                 }
             }
-            WaveGlyph(modifier = Modifier.size(74.dp), color = Ink)
+            WaveGlyph(modifier = Modifier.size(diameter * 0.46f), color = Ink)
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(18.dp))
         Text(
             text = busy ?: if (state.dump == null) "Tap an NFC tag" else "Tag in memory",
             style = MaterialTheme.typography.headlineSmall,
@@ -389,18 +387,4 @@ private fun ActionCard(
             }
         }
     }
-}
-
-@Composable
-private fun FooterMist() {
-    Image(
-        painter = painterResource(R.drawable.ink_mist),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        alignment = Alignment.BottomCenter,
-        modifier = Modifier
-            .padding(top = 22.dp)
-            .fillMaxWidth()
-            .height(92.dp),
-    )
 }
