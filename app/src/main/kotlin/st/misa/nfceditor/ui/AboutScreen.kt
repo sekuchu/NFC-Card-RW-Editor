@@ -1,6 +1,5 @@
 package st.misa.nfceditor.ui
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,12 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import st.misa.nfceditor.BuildConfig
-import st.misa.nfceditor.R
-import st.misa.nfceditor.ui.theme.Card
 import st.misa.nfceditor.ui.theme.Ink
 import st.misa.nfceditor.ui.theme.Muted
 import st.misa.nfceditor.ui.theme.Sand
@@ -75,7 +69,8 @@ fun AboutScreen(onOpenSettings: () -> Unit) {
                     Spacer(Modifier.height(14.dp))
                     Text(
                         "A quiet utility for looking inside a MIFARE DESFire tag and changing " +
-                            "exact bytes on it. Nothing leaves the phone and nothing is stored.",
+                            "exact bytes on it. Nothing leaves the phone; only the card key is kept " +
+                            "on this device.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Muted,
                     )
@@ -115,25 +110,13 @@ fun AboutScreen(onOpenSettings: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         "The card key is set from the settings button and used to authenticate in " +
-                            "each application. AES and 3DES keys are supported; the factory default " +
-                            "is all zeros. A wrong key counts as a failed attempt on the tag.",
+                            "each application. The last key you set is remembered, so it is entered " +
+                            "only once. AES and 3DES keys are supported; the factory default is all " +
+                            "zeros. A wrong key counts as a failed attempt on the tag.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Muted,
                     )
                 }
-            }
-
-            item {
-                Image(
-                    painter = painterResource(R.drawable.ink_mist),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.BottomCenter,
-                    modifier = Modifier
-                        .padding(top = 10.dp)
-                        .fillMaxWidth()
-                        .height(80.dp),
-                )
             }
         }
     }

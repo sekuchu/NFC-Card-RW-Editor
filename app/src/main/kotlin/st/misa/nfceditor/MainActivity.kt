@@ -17,7 +17,8 @@ class MainActivity : ComponentActivity() {
     private val viewModel: CardViewModel by viewModels {
         viewModelFactory {
             initializer {
-                CardViewModel((application as NfcEditorApplication).nfcReader)
+                val app = application as NfcEditorApplication
+                CardViewModel(app.nfcReader, app.keyStore)
             }
         }
     }

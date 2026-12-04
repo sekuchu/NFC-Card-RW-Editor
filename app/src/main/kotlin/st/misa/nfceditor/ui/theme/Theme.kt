@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import st.misa.nfceditor.R
 
-/** Warm paper ground the whole interface is printed on. */
-val Paper = Color(0xFFF7F6F2)
+/** Solid white ground the whole interface sits on. */
+val Paper = Color(0xFFFFFFFF)
 val Card = Color(0xFFFFFFFF)
 val Ink = Color(0xFF171717)
 val Muted = Color(0xFF858585)
